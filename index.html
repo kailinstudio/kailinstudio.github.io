@@ -38,7 +38,9 @@ nav .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:8px 24px;padding:14
 nav .mark{font:800 18px/1 Archivo,Inter,sans-serif;font-stretch:125%;text-decoration:none;margin-right:auto}
 nav a.l{text-decoration:none;font-weight:500;padding:6px 0;border-bottom:2px solid transparent}
 nav a.l:hover,nav a.l:focus-visible{border-color:var(--teal);outline:none}
-.hero{padding-bottom:0}
+.hB .banner{cursor:e-resize}.hB .banner.lh{cursor:w-resize}
+.hB .ctl a{color:inherit;text-decoration:none}.hB .ctl a:hover b{text-decoration:underline;text-underline-offset:3px}
+.hero{padding-bottom:0}.hB{padding-top:36px!important}
 .top{background:#fff}
 .lede .meta{color:var(--deep)}
 h1{font:800 clamp(52px,9.5vw,128px)/.95 Archivo,Inter,sans-serif;font-stretch:125%;letter-spacing:-.03em;margin:0}
@@ -204,7 +206,7 @@ nav .wrap{flex-wrap:nowrap;gap:0 16px;padding:12px 0}nav .mark{font-size:16px}na
 .d-art img{transition:transform .5s cubic-bezier(.2,.8,.2,1)}
 @media(prefers-reduced-motion:reduce){#zoom,#zoom img{transition:none}}
 
-.hB .banner{position:relative;margin-inline:calc(max(5vw,16px) * -1);height:max(340px,calc(100svh - 67px - clamp(28px,4vw,64px) - 64px));border-radius:18px;overflow:hidden;background:#111}
+.hB .banner{position:relative;margin-inline:calc(max(5vw,16px) * -1);height:max(340px,calc(100svh - 67px - 36px - 64px));border-radius:18px;overflow:hidden;background:#111}
 .stage{position:absolute;inset:0}
 .stage .sl{position:absolute;inset:0;opacity:0;transition:opacity 1.2s ease;pointer-events:none}.stage .sl.on{opacity:1;pointer-events:auto}
 .stage img{width:100%;height:100%;object-fit:cover;object-position:50% var(--py,50%)}
@@ -231,7 +233,6 @@ nav .wrap{flex-wrap:nowrap;gap:0 16px;padding:12px 0}nav .mark{font-size:16px}na
 <div class="top"><header class="band hB" id="top"><div class="wrap">
  <div class="banner"><div class="stage" id="hs" data-mode="b"></div><div class="shade"></div>
   <div class="txt"><h1>Kai Lin</h1><p>About the quiet anxiety of urban life, and the hope that remains beneath it.</p></div>
-  <button id="hp" class="ar l" aria-label="Previous">‹</button><button id="hn" class="ar r" aria-label="Next">›</button>
  </div>
  <div class="ctl"><span id="hcap"></span><span id="hdots" class="dots"></span><span class="meta">Artist · Yilan · New York</span></div>
 </div></header></div>
@@ -461,8 +462,11 @@ const st=document.getElementById('hs'), cap=document.getElementById('hcap'), dot
 const MODE='b';
 st.innerHTML=pick.map((w,i)=>{const p=MODE==='b'?w:pv(w);return '<a class="sl'+(i?'':' on')+'" href="#w-'+w.id.toLowerCase()+'"><img src="'+p.image+'" alt="" style="--py:'+(w._y??50)+'%;--mx:'+(w._mx??50)+'%"></a>'}).join('');
 dots.innerHTML=pick.map((_,i)=>'<button aria-label="'+(i+1)+'"'+(i?'':' class="on"')+'></button>').join('');
-let i=0,t;const go=n=>{i=(n+pick.length)%pick.length;st.querySelectorAll('.sl').forEach((s,k)=>s.classList.toggle('on',k===i));dots.querySelectorAll('button').forEach((d,k)=>d.classList.toggle('on',k===i));cap.innerHTML='<b>'+pick[i].title+'</b> &nbsp;'+pick[i].year+(MODE==='a'?', '+pick[i].medium:'');clearInterval(t);t=setInterval(()=>go(i+1),5000)};
-document.getElementById('hp').onclick=()=>go(i-1);document.getElementById('hn').onclick=()=>go(i+1);
+let i=0,t;const go=n=>{i=(n+pick.length)%pick.length;st.querySelectorAll('.sl').forEach((s,k)=>s.classList.toggle('on',k===i));dots.querySelectorAll('button').forEach((d,k)=>d.classList.toggle('on',k===i));cap.innerHTML='<a href="#w-'+pick[i].id.toLowerCase()+'"><b>'+pick[i].title+'</b></a> &nbsp;'+pick[i].year+(MODE==='a'?', '+pick[i].medium:'');clearInterval(t);t=setInterval(()=>go(i+1),5000)};
+const bn=st.closest('.banner');
+bn.addEventListener('click',e=>{e.preventDefault();const r=bn.getBoundingClientRect();go(i+(e.clientX-r.left<r.width/2?-1:1))});
+bn.addEventListener('mousemove',e=>{const r=bn.getBoundingClientRect();bn.classList.toggle('lh',e.clientX-r.left<r.width/2)});
+document.addEventListener('keydown',e=>{if(location.hash&&location.hash!=='#top')return;if(e.key==='ArrowRight')go(i+1);if(e.key==='ArrowLeft')go(i-1)});
 dots.querySelectorAll('button').forEach((d,k)=>d.onclick=()=>go(k));
 let x0=null;st.addEventListener('touchstart',e=>x0=e.touches[0].clientX,{passive:true});st.addEventListener('touchend',e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;if(Math.abs(dx)>40)go(i+(dx<0?1:-1));x0=null});
 window.heroGo=go;go(0);
