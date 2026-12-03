@@ -109,6 +109,11 @@ footer .fl{display:flex;flex-wrap:wrap;gap:8px 24px}
 footer a{text-decoration:none;color:var(--ink)}
 footer a:hover,footer a:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
+#index{display:none}
+body.idx>.top,body.idx>section:not(#index){display:none}
+body.idx #index{display:block;padding-top:clamp(28px,5vw,56px)!important;min-height:calc(100vh - 140px)}
+.ix-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:22px;font-size:14px;color:var(--soft);text-decoration:none}
+.ix-back:hover{color:#1d1d1f}.ix-back svg{width:12px;height:12px}
 #detail{position:fixed;inset:0;z-index:20;background:var(--bg);overflow-y:auto;display:none}
 #detail.on{display:block}
 .d-bar{position:sticky;top:0;z-index:2;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px max(4vw,16px);background:rgba(255,255,255,.72);-webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:1px solid rgba(0,0,0,.06)}
@@ -228,7 +233,8 @@ nav .wrap{flex-wrap:nowrap;gap:0 16px;padding:12px 16px}nav .mark{font-size:16px
   <p class="note" id="samplenote">Pieces marked as samples are placeholders until real works are added.</p>
 </div></section>
 
-<section class="band" id="index" style="padding-top:0"><div class="wrap">
+<section class="band" id="index"><div class="wrap">
+  <a class="ix-back" href="#top"><svg viewBox="0 0 14 14" aria-hidden="true"><path d="M9 2.5 4.5 7 9 11.5" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>Home</a>
   <h2>Index of artworks</h2>
   <div class="tools"><input id="q" type="search" placeholder="Search title, medium, number" aria-label="Search works"></div>
   <div class="scroll"><table class="stack">
@@ -357,7 +363,14 @@ let lastHash = '#works';
 function route(){
   const h = location.hash.slice(1);
   const i = W.findIndex(w => slug(w.id) === h);
-  if (i < 0){ det.classList.remove('on'); document.body.style.overflow = ''; if (h) lastHash = '#' + h; return; }
+  const wasIdx = document.body.classList.contains('idx');
+  if (i < 0){
+    const idx = h === 'index'; document.body.classList.toggle('idx', idx);
+    det.classList.remove('on'); document.body.style.overflow = ''; if (h) lastHash = '#' + h;
+    if (idx && !wasIdx) window.scrollTo(0,0);
+    else if (!idx && wasIdx && h){ const el = document.getElementById(h); if (el) el.scrollIntoView(); }
+    return;
+  }
   const w = W[i], pv = W[(i - 1 + W.length) % W.length], nx = W[(i + 1) % W.length];
   let shots = w.image ? [{src:w.image, w:w.w, h:w.h}, ...(w.more || [])] : [];
   if (w.wallFirst && shots.length > 1) shots = [shots[1], shots[0], ...shots.slice(2)];
