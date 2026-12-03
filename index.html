@@ -110,6 +110,9 @@ footer a{text-decoration:none;color:var(--ink)}
 footer a:hover,footer a:focus-visible{text-decoration:underline;text-underline-offset:3px;outline:none}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:12px}
 #index{display:none}
+#rows tr{cursor:pointer;transition:background .15s}
+@media(hover:hover){#rows tr:hover{background:#f5f5f7}#rows tr:hover td[data-l=Title] a{color:var(--accent,#2b9a96)}}
+#rows tr:active{background:#ececf0}
 body.idx>.top,body.idx>section:not(#index){display:none}
 body.idx #index{display:block;padding-top:clamp(28px,5vw,56px)!important;min-height:calc(100vh - 140px)}
 .ix-back{display:inline-flex;align-items:center;gap:6px;margin-bottom:22px;font-size:14px;color:var(--soft);text-decoration:none}
@@ -351,7 +354,7 @@ function drawRows(){
   const t = q.trim().toLowerCase();
   const list = W.filter(w => !t || [w.id, w.title, w.medium, w.year].join(' ').toLowerCase().includes(t));
   document.getElementById('rows').innerHTML = list.length ? list.map(w =>
-    '<tr><td class="n" data-l="No.">' + (w.unnumbered ? '' : esc(w.id)) + '</td><td data-l="Title"><a href="#' + slug(w.id) + '">' + esc(w.title) + '</a></td>' +
+    '<tr data-h="#' + slug(w.id) + '"><td class="n" data-l="No.">' + (w.unnumbered ? '' : esc(w.id)) + '</td><td data-l="Title"><a href="#' + slug(w.id) + '">' + esc(w.title) + '</a></td>' +
     '<td class="n" data-l="Year">' + esc(w.year) + '</td><td data-l="Medium">' + esc(w.medium) + '</td>' +
     '<td class="n" data-l="Size">' + esc(w.size) + '</td><td data-l="Status">' + statusTag(w.status) + '</td></tr>').join('')
     : '<tr><td colspan="6"><div class="empty">Nothing matches “' + esc(q) + '”.</div></td></tr>';
@@ -438,6 +441,7 @@ document.addEventListener('keydown', e => {
 
 document.getElementById('samplenote').style.display = W.some(w => w.sample) ? '' : 'none';
 drawGrid(); drawRows(); route();
+document.getElementById('rows').addEventListener('click', e => { if (e.target.closest('a')) return; const tr = e.target.closest('tr[data-h]'); if (tr && !getSelection().toString()) location.hash = tr.dataset.h; });
 }
 </script>
 </body>
